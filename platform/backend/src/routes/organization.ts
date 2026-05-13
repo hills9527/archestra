@@ -22,6 +22,7 @@ import {
   MemberModel,
   ModelModel,
   OrganizationModel,
+  OrganizationSiteNotificationModel,
   ToolModel,
   UserModel,
   UserTokenModel,
@@ -30,8 +31,11 @@ import {
   ApiError,
   AppearanceSettingsSchema,
   CompleteOnboardingSchema,
+  CreateSiteNotificationSchema,
   constructResponseSchema,
   SelectOrganizationSchema,
+  type SelectSiteNotification,
+  SiteNotificationSchema,
   UpdateAgentSettingsSchema,
   UpdateAppearanceSettingsSchema,
   UpdateAuthSettingsSchema,
@@ -39,7 +43,18 @@ import {
   UpdateKnowledgeSettingsSchema,
   UpdateLlmSettingsSchema,
   UpdateSecuritySettingsSchema,
+  UpdateSiteNotificationSchema,
 } from "@/types";
+
+const serializeSiteNotification = (notification: SelectSiteNotification) => ({
+  organizationId: notification.organizationId,
+  content: notification.content,
+  expiresAt: notification.expiresAt?.toISOString() ?? null,
+  createdAt: notification.createdAt.toISOString(),
+  updatedAt: notification.updatedAt.toISOString(),
+  isExpired:
+    notification.expiresAt !== null && notification.expiresAt <= new Date(),
+});
 
 const organizationRoutes: FastifyPluginAsyncZod = async (fastify) => {
   fastify.get(
@@ -106,6 +121,109 @@ const organizationRoutes: FastifyPluginAsyncZod = async (fastify) => {
       }
 
       return reply.send(organization);
+    },
+  );
+
+  fastify.get(
+    "/api/organization/site-notification",
+    {
+      schema: {
+        operationId: RouteId.GetSiteNotification,
+        description: "Get the organization site-wide notification banner",
+        tags: ["Organization"],
+        response: constructResponseSchema(SiteNotificationSchema.nullable()),
+      },
+    },
+    async ({ organizationId }, reply) => {
+      const notification =
+        await OrganizationSiteNotificationModel.getByOrganizationId(
+          organizationId,
+        );
+
+      return reply.send(
+        notification ? serializeSiteNotification(notification) : null,
+      );
+    },
+  );
+
+  fastify.post(
+    "/api/organization/site-notification",
+    {
+      schema: {
+        operationId: RouteId.CreateSiteNotification,
+        description: "Create the organization site-wide notification banner",
+        tags: ["Organization"],
+        body: CreateSiteNotificationSchema,
+        response: constructResponseSchema(SiteNotificationSchema),
+      },
+    },
+    async ({ organizationId, body }, reply) => {
+      const existing =
+        await OrganizationSiteNotificationModel.getByOrganizationId(
+          organizationId,
+        );
+      if (existing) {
+        throw new ApiError(
+          409,
+          "A site notification already exists for this organization",
+        );
+      }
+
+      const notification = await OrganizationSiteNotificationModel.create(
+        organizationId,
+        body,
+      );
+
+      return reply.send(serializeSiteNotification(notification));
+    },
+  );
+
+  fastify.patch(
+    "/api/organization/site-notification",
+    {
+      schema: {
+        operationId: RouteId.UpdateSiteNotification,
+        description: "Update the organization site-wide notification banner",
+        tags: ["Organization"],
+        body: UpdateSiteNotificationSchema,
+        response: constructResponseSchema(SiteNotificationSchema),
+      },
+    },
+    async ({ organizationId, body }, reply) => {
+      const notification = await OrganizationSiteNotificationModel.update(
+        organizationId,
+        body,
+      );
+
+      if (!notification) {
+        throw new ApiError(404, "Site notification not found");
+      }
+
+      return reply.send(serializeSiteNotification(notification));
+    },
+  );
+
+  fastify.delete(
+    "/api/organization/site-notification",
+    {
+      schema: {
+        operationId: RouteId.DeleteSiteNotification,
+        description: "Delete the organization site-wide notification banner",
+        tags: ["Organization"],
+        response: constructResponseSchema(z.object({ success: z.boolean() })),
+      },
+    },
+    async ({ organizationId }, reply) => {
+      const deleted =
+        await OrganizationSiteNotificationModel.deleteByOrganizationId(
+          organizationId,
+        );
+
+      if (!deleted) {
+        throw new ApiError(404, "Site notification not found");
+      }
+
+      return reply.send({ success: true });
     },
   );
 

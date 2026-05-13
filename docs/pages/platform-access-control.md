@@ -3,7 +3,7 @@ title: "Access Control"
 category: Administration
 description: "Role-based access control (RBAC) system for managing user permissions in Archestra"
 order: 1
-lastUpdated: 2026-05-04
+lastUpdated: 2026-05-13
 ---
 <!--
 Check ../docs_writer_prompt.md before changing this file.
@@ -55,6 +55,7 @@ Full access to core resources and settings, but cannot manage users, roles, or i
 | Knowledge Sources | `read`, `create`, `update`, `delete`, `query` |
 | Chats | `read`, `create`, `update`, `delete` |
 | Logs | `read` |
+| Site Notifications | `read`, `create`, `update`, `delete` |
 | API Keys | `read`, `create`, `delete` |
 | LLM Settings | `read`, `update` |
 | Knowledge Settings | `read`, `update` |
@@ -89,6 +90,7 @@ Can manage agents, tools, and chat, with read-only access to most other resource
 | MCP Server Installation Requests | `read`, `create`, `update` |
 | Knowledge Sources | `read`, `query` |
 | Chats | `read`, `create`, `update`, `delete` |
+| Site Notifications | `read` |
 | API Keys | `read`, `create`, `delete` |
 | Teams | `read` |
 | Simple View | `enable` |
@@ -216,6 +218,10 @@ The following table lists all available permissions that can be assigned to cust
 | `secret:read` | View secrets manager configuration |
 | `secret:update` | Modify secrets manager settings and test connectivity |
 | `simpleView:enable` | Sidebar is collapsed by default on page load |
+| `siteNotification:read` | View site-wide notification banners across the application |
+| `siteNotification:create` | Create a site-wide notification banner |
+| `siteNotification:update` | Modify the active site-wide notification banner |
+| `siteNotification:delete` | Remove the active site-wide notification banner |
 | `team:read` | View teams and their members |
 | `team:create` | Create new teams |
 | `team:update` | Modify team settings |

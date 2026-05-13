@@ -52,6 +52,7 @@ export const allAvailableActions: Record<Resource, Action[]> = {
   // Other
   chat: ["read", "create", "update", "delete"],
   log: ["read"],
+  siteNotification: ["read", "create", "update", "delete"],
 
   // Administration (overrides better-auth defaults to add "read" where needed)
   apiKey: ["read", "create", "delete"],
@@ -105,6 +106,7 @@ export const editorPermissions: Record<Resource, Action[]> = {
   // Other
   chat: ["read", "create", "update", "delete"],
   log: ["read"],
+  siteNotification: ["read", "create", "update", "delete"],
 
   // Administration (overrides better-auth defaults to add "read" where needed)
   apiKey: ["read", "create", "delete"],
@@ -158,6 +160,7 @@ export const memberPermissions: Record<Resource, Action[]> = {
   // Other
   chat: ["read", "create", "update", "delete"],
   log: [],
+  siteNotification: ["read"],
 
   // Administration (overrides better-auth defaults to add "read" where needed)
   apiKey: ["read", "create", "delete"],
@@ -303,6 +306,11 @@ export const permissionDescriptions: Record<string, string> = {
   "chat:update": "Edit chat messages and conversation settings",
   "chat:delete": "Delete chat conversations",
   "log:read": "View LLM proxy and MCP tool call logs",
+  "siteNotification:read":
+    "View site-wide notification banners across the application",
+  "siteNotification:create": "Create a site-wide notification banner",
+  "siteNotification:update": "Modify the active site-wide notification banner",
+  "siteNotification:delete": "Remove the active site-wide notification banner",
 
   // Administration
   "member:read": "View organization members and their roles",
@@ -865,6 +873,18 @@ export const requiredEndpointPermissionsMap: Partial<
    * Note: Auth is skipped in middleware for this route
    */
   [RouteId.GetAppearanceSettings]: {},
+  [RouteId.GetSiteNotification]: {
+    siteNotification: ["read"],
+  },
+  [RouteId.CreateSiteNotification]: {
+    siteNotification: ["create"],
+  },
+  [RouteId.UpdateSiteNotification]: {
+    siteNotification: ["update"],
+  },
+  [RouteId.DeleteSiteNotification]: {
+    siteNotification: ["delete"],
+  },
   /**
    * Get all identity providers with full config (admin only)
    * Returns sensitive data including client secrets

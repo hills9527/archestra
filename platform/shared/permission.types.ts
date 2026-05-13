@@ -25,6 +25,7 @@ export const resources = [
   "agent",
   "mcpGateway",
   "llmProxy",
+  "siteNotification",
   "toolPolicy",
   "log",
   "identityProvider",
@@ -77,6 +78,7 @@ export const resourceLabels: Record<Resource, string> = {
   agent: "Agents",
   mcpGateway: "MCP Gateways",
   llmProxy: "LLM Proxies",
+  siteNotification: "Site Notifications",
   toolPolicy: "Tools & Policies",
   log: "Logs",
   organization: "Organization",
@@ -115,6 +117,8 @@ export const resourceDescriptions: Record<Resource, string> = {
   agent: "Agents with prompts and tool assignments",
   mcpGateway: "Unified MCP endpoints that aggregate tools for clients",
   llmProxy: "LLM proxy endpoints with security policies and observability",
+  siteNotification:
+    "Site-wide notification banners shown across the application",
   toolPolicy: "Tools, tool invocation policies, and trusted data policies",
   log: "LLM proxy and MCP tool call logs",
   chat: "Chat conversations",
@@ -189,6 +193,7 @@ export const resourceCategories: Record<string, Resource[]> = {
   Other: [
     "chat",
     "log",
+    "siteNotification",
     "simpleView",
     "chatAgentPicker",
     "chatProviderSettings",

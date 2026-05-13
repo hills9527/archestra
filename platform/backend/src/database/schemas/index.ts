@@ -61,6 +61,7 @@ export { default as oauthRefreshTokensTable } from "./oauth-refresh-token";
 export { default as optimizationRulesTable } from "./optimization-rule";
 export { default as organizationsTable } from "./organization";
 export { organizationRole as organizationRolesTable } from "./organization-role";
+export { default as organizationSiteNotificationsTable } from "./organization-site-notification";
 export { default as processedEmailsTable } from "./processed-email";
 export { default as scheduleTriggersTable } from "./schedule-trigger";
 export { default as scheduleTriggerRunsTable } from "./schedule-trigger-run";

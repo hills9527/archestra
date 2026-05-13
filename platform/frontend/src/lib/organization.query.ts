@@ -46,6 +46,8 @@ export function useAppearanceSettings(enabled = true) {
  */
 export const organizationKeys = {
   all: ["organization"] as const,
+  siteNotification: () =>
+    [...organizationKeys.all, "site-notification"] as const,
   invitations: () => [...organizationKeys.all, "invitations"] as const,
   invitation: (id: string) => [...organizationKeys.invitations(), id] as const,
   activeOrg: () => [...organizationKeys.all, "active"] as const,
@@ -57,6 +59,9 @@ export const organizationKeys = {
   memberSignupStatus: () =>
     [...organizationKeys.all, "member-signup-status"] as const,
 };
+
+export type SiteNotification =
+  NonNullable<archestraApiTypes.GetSiteNotificationResponse>;
 
 /**
  * Fetch invitation details by ID
@@ -268,6 +273,24 @@ export function useOrganization(enabled = true) {
   });
 }
 
+export function useSiteNotification(enabled = true) {
+  const session = useSession();
+
+  return useQuery({
+    queryKey: organizationKeys.siteNotification(),
+    queryFn: async () => {
+      const { data, error } = await archestraApiSdk.getSiteNotification();
+      if (error) {
+        return null;
+      }
+      return data ?? null;
+    },
+    enabled: enabled && !!session.data?.user,
+    retry: false,
+    throwOnError: false,
+  });
+}
+
 /**
  * Check if organization onboarding is complete
  * Only polls when enabled
@@ -341,6 +364,90 @@ export function useUpdateAppearanceSettings(
         slimChatErrorUi: updatedOrganization.slimChatErrorUi,
         animateChatPlaceholders: updatedOrganization.animateChatPlaceholders,
       });
+      toast.success(onSuccessMessage);
+    },
+  });
+}
+
+export function useCreateSiteNotification(
+  onSuccessMessage: string,
+  onErrorMessage: string,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (
+      data: archestraApiTypes.CreateSiteNotificationData["body"],
+    ) => {
+      const { data: notification, error } =
+        await archestraApiSdk.createSiteNotification({ body: data });
+
+      if (error) {
+        toast.error(onErrorMessage);
+        return null;
+      }
+
+      return notification;
+    },
+    onSuccess: (notification) => {
+      if (!notification) return;
+      queryClient.setQueryData(
+        organizationKeys.siteNotification(),
+        notification,
+      );
+      toast.success(onSuccessMessage);
+    },
+  });
+}
+
+export function useUpdateSiteNotification(
+  onSuccessMessage: string,
+  onErrorMessage: string,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (
+      data: archestraApiTypes.UpdateSiteNotificationData["body"],
+    ) => {
+      const { data: notification, error } =
+        await archestraApiSdk.updateSiteNotification({ body: data });
+
+      if (error) {
+        toast.error(onErrorMessage);
+        return null;
+      }
+
+      return notification;
+    },
+    onSuccess: (notification) => {
+      if (!notification) return;
+      queryClient.setQueryData(
+        organizationKeys.siteNotification(),
+        notification,
+      );
+      toast.success(onSuccessMessage);
+    },
+  });
+}
+
+export function useDeleteSiteNotification(
+  onSuccessMessage: string,
+  onErrorMessage: string,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await archestraApiSdk.deleteSiteNotification();
+
+      if (error) {
+        toast.error(onErrorMessage);
+        return false;
+      }
+
+      return data?.success ?? false;
+    },
+    onSuccess: (success) => {
+      if (!success) return;
+      queryClient.setQueryData(organizationKeys.siteNotification(), null);
       toast.success(onSuccessMessage);
     },
   });

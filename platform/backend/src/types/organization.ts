@@ -181,6 +181,39 @@ export const OnboardingWizardSchema = z.object({
   pages: z.array(OnboardingWizardPageSchema).min(1).max(10),
 });
 
+const SiteNotificationContentSchema = z.string().trim().min(1).max(2000);
+const SiteNotificationExpiresAtSchema = z.string().datetime().nullable();
+
+export const SelectSiteNotificationSchema = createSelectSchema(
+  schema.organizationSiteNotificationsTable,
+);
+
+export const SiteNotificationSchema = z.object({
+  organizationId: z.string(),
+  content: SiteNotificationContentSchema,
+  expiresAt: SiteNotificationExpiresAtSchema,
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+  isExpired: z.boolean(),
+});
+
+export const CreateSiteNotificationSchema = z.object({
+  content: SiteNotificationContentSchema,
+  expiresAt: SiteNotificationExpiresAtSchema.optional(),
+});
+
+export const UpdateSiteNotificationSchema = z
+  .object({
+    content: SiteNotificationContentSchema.optional(),
+    expiresAt: SiteNotificationExpiresAtSchema.optional(),
+  })
+  .refine(
+    (value) => value.content !== undefined || value.expiresAt !== undefined,
+    {
+      message: "At least one field must be provided",
+    },
+  );
+
 /**
  * Appearance settings schema - used for unauthenticated access to branding settings.
  * Only exposes theme, logo, and font - no sensitive organization data.
@@ -360,6 +393,16 @@ export type AppearanceSettings = z.infer<typeof AppearanceSettingsSchema>;
 export type OrganizationChatLink = z.infer<typeof OrganizationChatLinkSchema>;
 export type OnboardingWizardPage = z.infer<typeof OnboardingWizardPageSchema>;
 export type OnboardingWizard = z.infer<typeof OnboardingWizardSchema>;
+export type SiteNotification = z.infer<typeof SiteNotificationSchema>;
+export type SelectSiteNotification = z.infer<
+  typeof SelectSiteNotificationSchema
+>;
+export type CreateSiteNotificationInput = z.infer<
+  typeof CreateSiteNotificationSchema
+>;
+export type UpdateSiteNotificationInput = z.infer<
+  typeof UpdateSiteNotificationSchema
+>;
 export type OAuthAccessTokenLifetimeSeconds = z.infer<
   typeof OAuthAccessTokenLifetimeSecondsSchema
 >;

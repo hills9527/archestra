@@ -355,6 +355,124 @@ describe("organization routes", () => {
     });
   });
 
+  describe("site notification routes", () => {
+    test("creates and fetches a site notification", async () => {
+      const expiresAt = "2026-12-31T12:00:00.000Z";
+
+      const createResponse = await app.inject({
+        method: "POST",
+        url: "/api/organization/site-notification",
+        payload: {
+          content: "Scheduled maintenance at [12:00 UTC](https://example.com)",
+          expiresAt,
+        },
+      });
+
+      expect(createResponse.statusCode).toBe(200);
+      expect(createResponse.json()).toMatchObject({
+        organizationId,
+        content: "Scheduled maintenance at [12:00 UTC](https://example.com)",
+        expiresAt,
+        isExpired: false,
+      });
+
+      const getResponse = await app.inject({
+        method: "GET",
+        url: "/api/organization/site-notification",
+      });
+
+      expect(getResponse.statusCode).toBe(200);
+      expect(getResponse.json()).toMatchObject({
+        organizationId,
+        content: "Scheduled maintenance at [12:00 UTC](https://example.com)",
+        expiresAt,
+        isExpired: false,
+      });
+    });
+
+    test("returns null when no site notification exists", async () => {
+      const response = await app.inject({
+        method: "GET",
+        url: "/api/organization/site-notification",
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toBeNull();
+    });
+
+    test("rejects creating a second site notification", async () => {
+      await app.inject({
+        method: "POST",
+        url: "/api/organization/site-notification",
+        payload: {
+          content: "First notification",
+        },
+      });
+
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/organization/site-notification",
+        payload: {
+          content: "Second notification",
+        },
+      });
+
+      expect(response.statusCode).toBe(409);
+    });
+
+    test("updates an existing site notification", async () => {
+      await app.inject({
+        method: "POST",
+        url: "/api/organization/site-notification",
+        payload: {
+          content: "Initial notification",
+        },
+      });
+
+      const response = await app.inject({
+        method: "PATCH",
+        url: "/api/organization/site-notification",
+        payload: {
+          content: "Updated notification",
+          expiresAt: null,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toMatchObject({
+        organizationId,
+        content: "Updated notification",
+        expiresAt: null,
+        isExpired: false,
+      });
+    });
+
+    test("deletes an existing site notification", async () => {
+      await app.inject({
+        method: "POST",
+        url: "/api/organization/site-notification",
+        payload: {
+          content: "Notification to delete",
+        },
+      });
+
+      const deleteResponse = await app.inject({
+        method: "DELETE",
+        url: "/api/organization/site-notification",
+      });
+
+      expect(deleteResponse.statusCode).toBe(200);
+      expect(deleteResponse.json()).toEqual({ success: true });
+
+      const getResponse = await app.inject({
+        method: "GET",
+        url: "/api/organization/site-notification",
+      });
+
+      expect(getResponse.json()).toBeNull();
+    });
+  });
+
   describe("PATCH /api/organization/security-settings", () => {
     test("updates global tool policy and chat file upload settings", async () => {
       const response = await app.inject({

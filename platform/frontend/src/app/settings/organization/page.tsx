@@ -39,6 +39,7 @@ import {
   validateOnboardingWizard,
 } from "./_components/onboarding-wizards-editor.utils";
 import { OrganizationTokenSection } from "./_components/organization-token-section";
+import { SiteNotificationEditor } from "./_components/site-notification-editor";
 import { ThemeSelector } from "./_components/theme-selector";
 
 export default function OrganizationSettingsPage() {
@@ -407,6 +408,7 @@ export default function OrganizationSettingsPage() {
               />
             </CardContent>
           </Card>
+          <SiteNotificationEditor />
         </SettingsSectionStack>
       </div>
 
